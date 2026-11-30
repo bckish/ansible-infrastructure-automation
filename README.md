@@ -41,4 +41,13 @@ roles/nginx/     reusable web-server role
 
 Keep real secrets in Ansible Vault or a CI secret store. The included inventory is an example
 only and the project never provisions cloud resources by itself.
-Reusable Ansible roles for Nginx, MongoDB, backups, and operations.
+
+## Docker-only golden-image lab
+
+```bash
+bash golden-image/verify.sh
+```
+
+Requires Packer 1.16.2, Docker and network access to public package repositories. Packer's pinned Docker plugin v1.1.5 uses a digest-pinned Python base image and provisions a simple synthetic health service through Ansible Core 2.22.0. The playbook is run twice and the second run must report `changed=0` and `failed=0`. Build-only tooling is removed before the resulting image is committed and tagged locally as `portfolio-golden-lab:local`.
+
+Verified 30 November 2026: Packer format and configuration validation passed, both Ansible runs passed (second run zero changes), and the resulting image served `golden-ready` on loopback with UID/GID 10001, root-owned read-only application files, a read-only root filesystem, no capabilities and no external network. Only the disposable test container is removed; the local image remains available. This is an image-baking exercise using Docker, not an EC2 AMI, ECR registry push or production Nginx role deployment. See [Packer Docker builder](https://developer.hashicorp.com/packer/integrations/hashicorp/docker/latest/components/builder/docker).

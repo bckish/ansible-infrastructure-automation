@@ -1,0 +1,36 @@
+---
+- name: Configure the disposable golden-image filesystem
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: /usr/local/bin/python3
+  tasks:
+    - name: Create read-only application directory
+      ansible.builtin.file:
+        path: /opt/portfolio
+        state: directory
+        owner: root
+        group: root
+        mode: '0555'
+    - name: Install deterministic health endpoint
+      ansible.builtin.copy:
+        dest: /opt/portfolio/health.py
+        owner: root
+        group: root
+        mode: '0444'
+        content: |
+          from http.server import BaseHTTPRequestHandler, HTTPServer
+
+          class Health(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  if self.path != '/healthz':
+                      self.send_error(404)
+                      return
+                  data = b'golden-ready'
+                  self.send_response(200)
+                  self.send_header('Content-Length', str(len(data)))
+                  self.end_headers()
+                  self.wfile.write(data)
+
+          HTTPServer(('0.0.0.0', 8080), Health).serve_forever()
