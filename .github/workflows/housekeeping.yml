@@ -1,0 +1,10 @@
+name: Disposable Docker housekeeping
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  scoped-cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash housekeeping/verify.sh
